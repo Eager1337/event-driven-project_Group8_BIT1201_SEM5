@@ -1,11 +1,26 @@
-# Contributing
+# Contributing and group-work evidence
 
-Start with [proposed group assignments and the real contribution log](docs/GROUP-CONTRIBUTIONS.md). Members 1–5 are placeholders; no completed contributions are asserted. Use [mock-viva practice](docs/MOCK-VIVA-PRACTICE.md) to rehearse each person's explanation.
+MarketFlow is an academic Java Swing project. The contribution process should make each student's real work visible; it must not be used to simulate collaboration or claim generated work as an individual's unaided authorship.
 
-Use Java 17-compatible code. Keep Swing mutations on the EDT and JDBC work off it. Use BigDecimal, prepared statements and try-with-resources. New checkout behavior must have transaction and rollback tests. Never commit credentials, private receipts or real customer information.
+## Suggested workflow
 
-For genuine group work: open an issue, branch from main (for example feature/stock-audit), make scoped commits under your own identity, run tests, open a pull request and request a teammate review. Include the problem, approach, testing evidence and screenshots. Do not rewrite history or claim generated commits as student contributions.
+1. Agree on a real task and create a GitHub issue with acceptance criteria and an owner.
+2. Assign the task to a confirmed group member. Each member uses their own GitHub account.
+3. Create a focused branch from the shared default branch, for example `feature/history-review` or `docs/setup-guide`.
+4. Make and test a meaningful change. Commit with the actual author identity and a concise, accurate message.
+5. Open a pull request describing the change and evidence. Ask a different member to review it.
+6. Address review comments, merge when appropriate, and link the issue, branch, commit, and PR in `docs/GROUP-CONTRIBUTIONS.md`.
 
-Run `mvn clean verify` for unit tests. Enable isolated MySQL/GUI suites as described in docs/TESTING.md. The CI workflow builds the executable, report and screenshots. Update docs/REQUIREMENTS.md when changing assessment evidence.
+Testing, debugging, documentation, usability review, accessibility checks, and rehearsal can be legitimate contributions when they were actually performed and evidenced. The contribution log is a template, not proof that its tasks are complete.
 
-Original contributions use the MIT license. Respect dependency licenses and university academic-integrity requirements.
+## Before opening a pull request
+
+- Follow `README.md` and `docs/TESTING.md`.
+- Never run tests against a business database; the integration suite requires the isolated `marketflow_test` database.
+- Do not commit `.env`, `config.properties`, database exports/backups, real customer data, or credentials.
+- Do not reset or delete a database volume as part of routine testing.
+- Disclose AI or other assistance as required by the lecturer's academic-integrity policy.
+
+## Lecturer repository access
+
+The assignment asks for lecturer access, but the scanned brief supplies an email address rather than a confirmed GitHub username. The repository owner should confirm the exact account before using GitHub Settings → Collaborators. No invitation is sent by this package.

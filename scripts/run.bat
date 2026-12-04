@@ -10,9 +10,9 @@ if errorlevel 1 (echo Install Maven 3.9+ or use the built bundle from GitHub Act
 call mvn -B clean package
 if errorlevel 1 (pause & exit /b 1)
 :launch
-java -jar target\marketflow.jar
+java -Xms64m -Xmx384m -Xss512k -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -XX:CICompilerCount=2 -jar target\marketflow.jar
 if errorlevel 1 pause
 exit /b
 :launchdist
-java -jar dist\marketflow.jar
+java -Xms64m -Xmx384m -Xss512k -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -XX:CICompilerCount=2 -jar dist\marketflow.jar
 if errorlevel 1 pause

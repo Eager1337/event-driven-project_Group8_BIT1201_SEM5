@@ -8,10 +8,13 @@ if [[ ! -f .env ]]; then
   umask 077
   printf 'DB_PASSWORD=%s\nMYSQL_ROOT_PASSWORD=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > .env
 fi
-if [[ ! -f config.properties ]]; then
+password="$(sed -n 's/^DB_PASSWORD=//p' .env | head -n 1)"
+[[ -n "$password" ]] || { echo '.env must contain DB_PASSWORD.'; exit 1; }
+config_url="$(sed -n 's/^db.url=//p' config.properties 2>/dev/null | head -n 1 || true)"
+config_user="$(sed -n 's/^db.user=//p' config.properties 2>/dev/null | head -n 1 || true)"
+# Repair missing or stale generated localhost settings, but preserve custom DB URLs.
+if [[ ! -f config.properties || ( "$config_user" == "marketflow" && ( -z "$config_url" || "$config_url" == jdbc:mysql://127.0.0.1:3306/marketflow* || "$config_url" == jdbc:mysql://127.0.0.1:3307/marketflow* ) ) ]]; then
   umask 077
-  password="$(sed -n 's/^DB_PASSWORD=//p' .env)"
-  [[ -n "$password" ]] || { echo '.env must contain DB_PASSWORD.'; exit 1; }
   printf 'db.url=jdbc:mysql://127.0.0.1:3307/marketflow?sslMode=DISABLED&allowPublicKeyRetrieval=true&connectionTimeZone=LOCAL&connectTimeout=5000&socketTimeout=15000\ndb.user=marketflow\ndb.password=%s\n' "$password" > config.properties
 fi
 docker compose up -d --wait --wait-timeout 240

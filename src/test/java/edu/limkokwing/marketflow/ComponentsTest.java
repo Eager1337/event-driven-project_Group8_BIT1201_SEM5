@@ -20,7 +20,7 @@ class ComponentsTest {
         for (PosButton b : buttons) assertTrue(b instanceof JButton, "every PosButton is a JButton");
         // Same method call, three different results: polymorphism
         assertEquals(3, buttons.stream().map(PosButton::baseColor).distinct().count());
-        assertEquals(new Color(22, 38, 53), buttons.get(2).getForeground());
+        assertEquals(new Color(28, 43, 61), buttons.get(2).getForeground());
         assertEquals("Removes or hides data, asks for confirmation: Archive",
                 buttons.get(1).getAccessibleContext().getAccessibleDescription());
         assertEquals('A', buttons.get(1).getMnemonic());

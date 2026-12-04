@@ -6,6 +6,11 @@ import java.awt.*;
 import java.util.Enumeration;
 
 public final class App {
+    private static final Color CANVAS = new Color(243, 246, 250);
+    private static final Color INK = new Color(28, 43, 61);
+    private static final Color TEAL = new Color(18, 105, 125);
+    private static final Color LINE = new Color(220, 228, 236);
+
     private App() {}
     static void configureUI() throws Exception {
         for(UIManager.LookAndFeelInfo info:UIManager.getInstalledLookAndFeels()) {
@@ -14,8 +19,32 @@ public final class App {
         for(Enumeration<Object> keys=UIManager.getDefaults().keys();keys.hasMoreElements();) {
             Object key=keys.nextElement(); if(UIManager.get(key) instanceof Font)UIManager.put(key,new FontUIResource("SansSerif",Font.PLAIN,14));
         }
-        UIManager.put("Panel.background",new Color(245,247,250));
-        UIManager.put("Table.selectionBackground",new Color(20,80,110));UIManager.put("Table.selectionForeground",Color.WHITE);
+        UIManager.put("control", CANVAS);
+        UIManager.put("Panel.background", CANVAS);
+        UIManager.put("Label.foreground", INK);
+        UIManager.put("TextField.background", Color.WHITE);
+        UIManager.put("TextField.foreground", INK);
+        UIManager.put("TextField.caretForeground", TEAL);
+        UIManager.put("TextField.selectionBackground", new Color(194, 225, 232));
+        UIManager.put("TextField.selectionForeground", INK);
+        UIManager.put("ComboBox.background", Color.WHITE);
+        UIManager.put("ComboBox.foreground", INK);
+        UIManager.put("Spinner.background", Color.WHITE);
+        UIManager.put("Spinner.foreground", INK);
+        UIManager.put("Button.background", Color.WHITE);
+        UIManager.put("Button.foreground", INK);
+        UIManager.put("Button.focus", new Color(142, 195, 206));
+        UIManager.put("TabbedPane.background", CANVAS);
+        UIManager.put("TabbedPane.foreground", INK);
+        UIManager.put("TabbedPane.selected", Color.WHITE);
+        UIManager.put("Table.background", Color.WHITE);
+        UIManager.put("Table.foreground", INK);
+        UIManager.put("Table.gridColor", new Color(235, 239, 244));
+        UIManager.put("Table.selectionBackground", TEAL);
+        UIManager.put("Table.selectionForeground", Color.WHITE);
+        UIManager.put("TableHeader.background", new Color(235, 240, 246));
+        UIManager.put("TableHeader.foreground", new Color(60, 76, 95));
+        UIManager.put("ScrollPane.border", BorderFactory.createLineBorder(LINE));
     }
     public static void main(String[] args) {
         if(args.length>0 && args[0].equals("--check-db")) {

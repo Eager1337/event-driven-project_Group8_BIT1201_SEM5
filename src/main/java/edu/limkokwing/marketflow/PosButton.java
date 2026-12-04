@@ -49,7 +49,7 @@ public abstract class PosButton extends JButton {
         g2.setColor(fill.darker());   // thin outline keeps light buttons visible
         g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, ARC, ARC);
         if (isFocusOwner()) {   // visible keyboard focus (accessibility)
-            g2.setColor(new Color(255, 190, 0));
+            g2.setColor(new Color(142, 195, 206));
             g2.setStroke(new BasicStroke(2.5f));
             g2.drawRoundRect(2, 2, getWidth() - 5, getHeight() - 5, ARC, ARC);
         }
@@ -67,7 +67,7 @@ public abstract class PosButton extends JButton {
     public static final class PrimaryButton extends PosButton {
         private static final long serialVersionUID = 1L;
         public PrimaryButton(String text, int mnemonic) { super(text, mnemonic); }
-        @Override protected Color baseColor() { return new Color(20, 80, 110); }
+        @Override protected Color baseColor() { return new Color(18, 105, 125); }
         @Override protected String roleDescription() { return "Main action"; }
     }
 
@@ -75,7 +75,7 @@ public abstract class PosButton extends JButton {
     public static final class DangerButton extends PosButton {
         private static final long serialVersionUID = 1L;
         public DangerButton(String text, int mnemonic) { super(text, mnemonic); }
-        @Override protected Color baseColor() { return new Color(170, 35, 45); }
+        @Override protected Color baseColor() { return new Color(173, 59, 58); }
         @Override protected String roleDescription() { return "Removes or hides data, asks for confirmation"; }
     }
 
@@ -83,8 +83,8 @@ public abstract class PosButton extends JButton {
     public static final class NeutralButton extends PosButton {
         private static final long serialVersionUID = 1L;
         public NeutralButton(String text, int mnemonic) { super(text, mnemonic); }
-        @Override protected Color baseColor() { return new Color(222, 228, 235); }
-        @Override protected Color textColor() { return new Color(22, 38, 53); }
+        @Override protected Color baseColor() { return new Color(248, 250, 252); }
+        @Override protected Color textColor() { return new Color(28, 43, 61); }
         @Override protected String roleDescription() { return "Action"; }
     }
 }

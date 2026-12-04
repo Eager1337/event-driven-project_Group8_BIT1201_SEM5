@@ -18,7 +18,8 @@ public abstract class PosPanel extends JPanel {
         super(new BorderLayout(12, 12));
         this.title = title;
         this.summary = summary;
-        setBorder(BorderFactory.createEmptyBorder(8, 4, 4, 4));
+        setBackground(new Color(243, 246, 250));
+        setBorder(BorderFactory.createEmptyBorder(12, 8, 8, 8));
     }
 
     /** Assemble the panel. Final so every tab is built the same way. */

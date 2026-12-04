@@ -1,25 +1,79 @@
-name: Java CI with Maven
+name: Verify and package MarketFlow
 
 on:
   push:
-    branches: [ main ]
   pull_request:
-    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-password
+          MYSQL_DATABASE: marketflow_test
+          MYSQL_USER: marketflow_test
+          MYSQL_PASSWORD: ci-test-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci-root-password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+
+    env:
+      RUN_DB_TESTS: "true"
+      RUN_GUI_TESTS: "true"
+      TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/marketflow_test?sslMode=DISABLED&allowPublicKeyRetrieval=true&connectionTimeZone=LOCAL
+      TEST_DB_USER: marketflow_test
+      TEST_DB_PASSWORD: ci-test-password
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
+      - name: Check out source
+        uses: actions/checkout@v4
 
-    - name: Set up JDK 17
-      uses: actions/setup-java@v4
-      with:
-        java-version: '17'
-        distribution: 'temurin'
-        cache: maven
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
 
-    - name: Build and test with Maven
-      run: mvn -B clean test
+      - name: Install headless test and report tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb default-mysql-client libreoffice python3-docx
+
+      - name: Initialize the isolated test schema
+        run: |
+          for attempt in {1..30}; do
+            mysqladmin ping -h 127.0.0.1 -umarketflow_test -pci-test-password --silent && break
+            sleep 2
+          done
+          sed 's/^USE marketflow;$/USE marketflow_test;/' database/01-schema.sql \
+            | mysql -h 127.0.0.1 -umarketflow_test -pci-test-password marketflow_test
+
+      - name: Run unit, MySQL, and Swing tests
+        run: xvfb-run -a -s '-screen 0 1440x1000x24' mvn -B clean verify
+
+      - name: Build editable report and PDF
+        run: python3 scripts/build_report.py --pdf
+
+      - name: Build distributable JAR and complete source archive
+        run: |
+          python3 scripts/package.py
+          cp ../marketflow-complete-project.zip marketflow-complete-project.zip
+
+      - name: Upload complete project bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: marketflow-complete-project
+          path: marketflow-complete-project.zip
+          if-no-files-found: error
+          retention-days: 14

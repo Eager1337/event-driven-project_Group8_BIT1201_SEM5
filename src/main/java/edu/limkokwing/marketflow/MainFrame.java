@@ -15,6 +15,12 @@ import static edu.limkokwing.marketflow.Domain.*;
 
 /** All UI mutations are on Swing's EDT; database work executes in SwingWorker. */
 public final class MainFrame extends JFrame {
+    private static final Color CANVAS = new Color(243, 246, 250);
+    private static final Color NAVY = new Color(24, 42, 62);
+    private static final Color TEAL = new Color(18, 105, 125);
+    private static final Color INK = new Color(28, 43, 61);
+    private static final Color MUTED = new Color(104, 120, 139);
+    private static final Color LINE = new Color(220, 228, 236);
     private final Store store;
     private final Cart cart = new Cart();
     final JTabbedPane tabs = new JTabbedPane();
@@ -49,12 +55,23 @@ public final class MainFrame extends JFrame {
         super("MarketFlow | Retail Point of Sale"); this.store=store;
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         setMinimumSize(new Dimension(1000,680)); setSize(1240,800); setLocationRelativeTo(null);
-        workspace.setBorder(BorderFactory.createEmptyBorder(20,24,14,24));
-        JLabel title=new JLabel("MarketFlow  /  Retail workspace"); title.setFont(new Font("SansSerif",Font.BOLD,26));
-        JPanel heading=new JPanel(new BorderLayout()); heading.add(title,BorderLayout.NORTH); heading.add(overview,BorderLayout.SOUTH);
+        workspace.setBackground(CANVAS);
+        workspace.setBorder(BorderFactory.createEmptyBorder(18,22,14,22));
+        JLabel title=new JLabel("MARKETFLOW"); title.setFont(new Font("SansSerif",Font.BOLD,25)); title.setForeground(Color.WHITE);
+        JLabel descriptor=new JLabel("RETAIL OPERATIONS  /  POINT OF SALE");
+        descriptor.setFont(new Font("SansSerif",Font.BOLD,10)); descriptor.setForeground(new Color(180,205,218));
+        JPanel brand=new JPanel(); brand.setOpaque(false); brand.setLayout(new BoxLayout(brand,BoxLayout.Y_AXIS));
+        brand.add(title); brand.add(Box.createVerticalStrut(3)); brand.add(descriptor);
+        overview.setForeground(new Color(220,232,239));
+        JPanel heading=new JPanel(new BorderLayout(8,8)); heading.setBackground(NAVY);
+        heading.setBorder(BorderFactory.createEmptyBorder(15,20,14,20));
+        heading.add(brand,BorderLayout.NORTH); heading.add(overview,BorderLayout.SOUTH);
         workspace.add(heading,BorderLayout.NORTH);
         tabs.addTab("1  Checkout", new CheckoutPanel().build()); tabs.addTab("2  Sales history", new HistoryPanel().build()); tabs.addTab("3  Help & accessibility", new HelpPanel().build());
+        tabs.setBackground(CANVAS); tabs.setForeground(INK); tabs.setOpaque(false);
         workspace.add(tabs,BorderLayout.CENTER); workspace.add(status,BorderLayout.SOUTH); setContentPane(workspace);
+        status.setForeground(MUTED);
+        status.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(1,0,0,0,LINE),BorderFactory.createEmptyBorder(9,2,0,2)));
         products.setRowSorter(sorter);
         // Polymorphism: JTable calls getTableCellRendererComponent() on whichever renderer subclass is installed.
         Renderers.MoneyCellRenderer money=new Renderers.MoneyCellRenderer();
@@ -86,35 +103,38 @@ public final class MainFrame extends JFrame {
     }
     private JPanel checkoutPanel() {
         JPanel catalog=new JPanel(new BorderLayout(8,8));
-        JPanel filters=new JPanel(new FlowLayout(FlowLayout.LEFT,8,0));
+        catalog.setBackground(Color.WHITE); catalog.setBorder(cardBorder());
+        JPanel filters=new JPanel(new FlowLayout(FlowLayout.LEFT,8,0)); filters.setBackground(Color.WHITE);
         JLabel label=new JLabel("Search");label.setLabelFor(search); filters.add(label); filters.add(search); filters.add(category);
-        JPanel options=new JPanel(new FlowLayout(FlowLayout.LEFT)); options.add(lowStock);options.add(archived);
-        JPanel top=new JPanel(new BorderLayout());top.add(filters,BorderLayout.NORTH);top.add(options,BorderLayout.SOUTH);
+        JPanel options=new JPanel(new FlowLayout(FlowLayout.LEFT)); options.setBackground(Color.WHITE); options.add(lowStock);options.add(archived);
+        JPanel top=new JPanel(new BorderLayout());top.setBackground(Color.WHITE);top.add(filters,BorderLayout.NORTH);top.add(options,BorderLayout.SOUTH);
         catalog.add(top,BorderLayout.NORTH); catalog.add(new JScrollPane(products),BorderLayout.CENTER);
-        JPanel actions=new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel actions=new JPanel(new FlowLayout(FlowLayout.LEFT)); actions.setBackground(Color.WHITE);
         actions.add(labelFor("Qty",quantity));actions.add(quantity); actions.add(primary("Add to cart",KeyEvent.VK_A,this::addSelected));
         actions.add(primary("New product",KeyEvent.VK_N,()->editProduct(null)));
         actions.add(button("Edit",KeyEvent.VK_E,()->{Product p=selectedProduct();if(p!=null)editProduct(p);}));
         actions.add(danger("Archive",KeyEvent.VK_R,this::archiveSelected));actions.add(button("Refresh",KeyEvent.VK_F, this::refresh));
         catalog.add(actions,BorderLayout.SOUTH);
         JPanel basket=new JPanel(new BorderLayout(8,8));
-        JLabel title=new JLabel("CURRENT SALE");title.setFont(title.getFont().deriveFont(Font.BOLD,16f));basket.add(title,BorderLayout.NORTH);
+        basket.setBackground(Color.WHITE); basket.setBorder(cardBorder());
+        JLabel title=new JLabel("CURRENT SALE");title.setFont(title.getFont().deriveFont(Font.BOLD,16f));title.setForeground(NAVY);basket.add(title,BorderLayout.NORTH);
         basket.add(new JScrollPane(cartTable),BorderLayout.CENTER);
-        JPanel pay=new JPanel(new GridLayout(0,1,4,8));
-        JPanel remove=new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel pay=new JPanel(new GridLayout(0,1,4,8)); pay.setBackground(Color.WHITE);
+        JPanel remove=new JPanel(new FlowLayout(FlowLayout.LEFT)); remove.setBackground(Color.WHITE);
         remove.add(danger("Remove item",KeyEvent.VK_M,()->{int r=cartTable.getSelectedRow();if(r>=0){cart.remove(cartModel.row(cartTable.convertRowIndexToModel(r)).product().id());updateCart();}else message("Select a cart item first.");}));
         remove.add(danger("Clear cart",KeyEvent.VK_L,()->{if(cart.lines().isEmpty() || JOptionPane.showConfirmDialog(this,"Clear all cart items?","Clear cart",JOptionPane.YES_NO_OPTION)==JOptionPane.YES_OPTION){cart.clear();updateCart();}}));
         pay.add(remove);pay.add(subtotal);
-        JPanel discountRow=new JPanel(new FlowLayout(FlowLayout.LEFT));discountRow.add(labelFor("Discount %",discount));discountRow.add(discount);pay.add(discountRow);
-        total.setFont(new Font("SansSerif",Font.BOLD,23));pay.add(total);
-        JPanel method=new JPanel(new FlowLayout(FlowLayout.LEFT));ButtonGroup group=new ButtonGroup();group.add(cash);group.add(card);method.add(cash);method.add(card);method.add(labelFor("Tendered SLE",tendered));method.add(tendered);pay.add(method);
+        JPanel discountRow=new JPanel(new FlowLayout(FlowLayout.LEFT));discountRow.setBackground(Color.WHITE);discountRow.add(labelFor("Discount %",discount));discountRow.add(discount);pay.add(discountRow);
+        total.setFont(new Font("SansSerif",Font.BOLD,23));total.setForeground(NAVY);pay.add(total);
+        JPanel method=new JPanel(new FlowLayout(FlowLayout.LEFT));method.setBackground(Color.WHITE);ButtonGroup group=new ButtonGroup();group.add(cash);group.add(card);method.add(cash);method.add(card);method.add(labelFor("Tendered SLE",tendered));method.add(tendered);pay.add(method);
         pay.add(primary("Complete sale  /  Ctrl+Enter",KeyEvent.VK_C,this::completeSale));
         basket.add(pay,BorderLayout.SOUTH);
         JSplitPane split=new JSplitPane(JSplitPane.HORIZONTAL_SPLIT,catalog,basket);split.setResizeWeight(0.60);split.setDividerLocation(700);
-        JPanel panel=new JPanel(new BorderLayout());panel.add(split);return panel;
+        split.setBorder(null);split.setOpaque(false);split.setDividerSize(10);split.setBackground(CANVAS);
+        JPanel panel=new JPanel(new BorderLayout());panel.setBackground(CANVAS);panel.add(split);return panel;
     }
     private JComponent historyContent() {
-        JPanel panel=new JPanel(new BorderLayout(12,12));
+        JPanel panel=new JPanel(new BorderLayout(12,12)); panel.setBackground(CANVAS);
         accessible(historySummary,"History page status","Current page and number of loaded sales. Refresh returns to newest sales.");
         panel.add(historySummary,BorderLayout.NORTH);
         panel.add(new JScrollPane(salesTable),BorderLayout.CENTER);
@@ -147,11 +167,11 @@ public final class MainFrame extends JFrame {
     private void historyButtons(){if(olderSales!=null){olderSales.setEnabled(!busy&&hasOlderSales);newerSales.setEnabled(!busy&&!historyCursors.isEmpty());}}
     private JComponent helpContent() {
         JTextArea help=new JTextArea("MARKETFLOW — QUICK GUIDE\n\n1. Search or filter products. Select a row, choose quantity, and Add to cart.\n2. Choose discount and Cash or Card. For cash, enter the amount received.\n3. Complete sale. Stock and receipt are saved in one database transaction.\n4. Use Sales history to re-open old receipts or export CSV.\n5. New product / Edit manage inventory; Archive preserves past receipts.\n\nKEYBOARD\nCtrl+F: Search    F5: Refresh    Ctrl+Enter: Checkout\nAlt+1: Checkout tab    Alt+2: Sales history\nTab / Shift+Tab: Move focus    Space: Toggle checkbox/radio button\nUse button mnemonics with Alt and the underlined letter (platform dependent).\n\nACCESSIBILITY & OPENNESS\nNamed Swing accessible contexts, visible focus, scalable fonts, high contrast,\nkeyboard-operable tables and forms. Status messages do not rely on color.\nNo customer personal data is collected. Source is MIT licensed.\n\nThis is an academic, single-operator POS, not a production payment processor.\nCard is a recorded payment method only; no card data is collected or charged.\nDiscount is a demonstration policy; taxes are not calculated.\nDatabase credentials stay on your computer. See docs/ for details.");
-        help.setEditable(false);help.setLineWrap(true);help.setWrapStyleWord(true);help.setBorder(BorderFactory.createEmptyBorder(20,20,20,20));accessible(help,"User guide","Application instructions and accessibility shortcuts.");
+        help.setEditable(false);help.setLineWrap(true);help.setWrapStyleWord(true);help.setBackground(Color.WHITE);help.setForeground(INK);help.setBorder(BorderFactory.createEmptyBorder(20,20,20,20));accessible(help,"User guide","Application instructions and accessibility shortcuts.");
         return new JScrollPane(help);
     }
     private JComponent accessibilityOptions() {
-        JPanel options=new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel options=new JPanel(new FlowLayout(FlowLayout.LEFT)); options.setBackground(CANVAS);
         JCheckBox contrast=new JCheckBox("High contrast");contrast.addItemListener(e->{Color bg=contrast.isSelected()?Color.BLACK:new Color(245,247,250),fg=contrast.isSelected()?Color.WHITE:new Color(22,38,53);recolor(workspace,bg,fg);});
         JComboBox<String> scale=new JComboBox<>(new String[]{"Standard text","Large text","Extra large text"});scale.addActionListener(e->{resizeFonts(workspace,scale.getSelectedIndex()==0?14:scale.getSelectedIndex()==1?17:20);revalidate();});
         accessible(scale,"Text size","Choose standard, large or extra large text.");
@@ -229,7 +249,12 @@ public final class MainFrame extends JFrame {
     private void error(Throwable e) {
         String text=e.getMessage()==null?e.getClass().getSimpleName():e.getMessage();
         if(e instanceof java.sql.SQLIntegrityConstraintViolationException)text="SKU already exists or a database constraint was violated. Use a unique SKU and valid values.";
-        else if(e instanceof java.sql.SQLException)text="Database operation failed. Check Docker/database, config.properties and README. "+text;
+        else if(e instanceof java.sql.SQLException) {
+            String detail=text.toLowerCase(java.util.Locale.ROOT);
+            text=(detail.contains("connection refused")||detail.contains("communications link failure")
+                ?"MarketFlow cannot reach MySQL. Run scripts/setup.ps1 (Windows) or bash scripts/setup.sh (macOS/Linux), then retry. "
+                :"Database operation failed. Check Docker/database and config.properties. ")+text;
+        }
         status.setText("Error: "+text);JOptionPane.showMessageDialog(this,text,"Operation not completed",JOptionPane.ERROR_MESSAGE);
     }
     private void message(String text){status.setText(text);JOptionPane.showMessageDialog(this,text,"MarketFlow",JOptionPane.INFORMATION_MESSAGE);}
@@ -238,7 +263,21 @@ public final class MainFrame extends JFrame {
     private JButton danger(String text,int mnemonic,Runnable action){return wire(new PosButton.DangerButton(text,mnemonic),action);}
     private JButton wire(PosButton button,Runnable action){button.addActionListener(e->{if(!busy)action.run();});return button;}
     private void shortcut(String key,String name,Runnable action){getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(key),name);getRootPane().getActionMap().put(name,new AbstractAction(){public void actionPerformed(ActionEvent e){action.run();}});}
-    private static JTable table(javax.swing.table.TableModel model,String name){JTable table=new JTable(model);table.setRowHeight(34);table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);table.setFillsViewportHeight(true);table.getTableHeader().setReorderingAllowed(false);accessible(table,name,"Use arrow keys to select a row.");return table;}
+    private static JTable table(javax.swing.table.TableModel model,String name){
+        JTable table=new JTable(model);table.setRowHeight(36);table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.setFillsViewportHeight(true);table.setShowVerticalLines(false);table.setShowHorizontalLines(true);
+        table.setGridColor(new Color(235,239,244));table.setIntercellSpacing(new Dimension(0,1));
+        table.setBackground(Color.WHITE);table.setForeground(INK);table.setSelectionBackground(TEAL);table.setSelectionForeground(Color.WHITE);
+        table.setRowMargin(0);table.getTableHeader().setReorderingAllowed(false);
+        table.getTableHeader().setPreferredSize(new Dimension(0,38));
+        table.getTableHeader().setBackground(new Color(235,240,246));
+        table.getTableHeader().setForeground(new Color(60,76,95));
+        table.getTableHeader().setFont(table.getTableHeader().getFont().deriveFont(Font.BOLD,12f));
+        accessible(table,name,"Use arrow keys to select a row.");return table;
+    }
+    private static javax.swing.border.Border cardBorder(){
+        return BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(LINE),BorderFactory.createEmptyBorder(14,14,14,14));
+    }
     private static void accessible(JComponent c,String name,String description){c.getAccessibleContext().setAccessibleName(name);c.getAccessibleContext().setAccessibleDescription(description);}
     private static JLabel labelFor(String name,JComponent field){JLabel label=new JLabel(name);label.setLabelFor(field);return label;}
     private static void addField(JPanel panel,String name,JComponent field){JLabel label=new JLabel(name);label.setLabelFor(field);accessible(field,name,"Enter "+name);panel.add(label);panel.add(field);}

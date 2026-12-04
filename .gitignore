@@ -10,3 +10,4 @@ backup*.sql
 task.md
 __pycache__/
 *.zip
+/dist/dependency-sources/

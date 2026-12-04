@@ -44,15 +44,15 @@ public final class Renderers {
     /** Status column: symbol + text + colour, so meaning never depends on colour alone. */
     public static final class StatusCellRenderer extends PosCellRenderer {
         private static final long serialVersionUID = 1L;
-        static final Color LOW = new Color(176, 0, 32), ARCHIVED = new Color(105, 105, 105), OK = new Color(0, 105, 55);
+        static final Color LOW = new Color(165, 45, 50), ARCHIVED = new Color(104, 120, 139), OK = new Color(21, 115, 80);
 
         @Override protected void decorate(JLabel label, Object value, boolean selected, JTable table) {
             String status = String.valueOf(value);
             boolean dark = darkBackground(table);
             switch (status) {
-                case "Low stock" -> style(label, "\u25B2 Low stock", Font.BOLD, dark ? new Color(255, 120, 120) : LOW, selected);
+                case "Low stock" -> style(label, "\u25B2 Low stock", Font.BOLD, dark ? new Color(255, 160, 160) : LOW, selected);
                 case "Archived" -> style(label, "\u25CB Archived", Font.ITALIC, dark ? Color.LIGHT_GRAY : ARCHIVED, selected);
-                default -> style(label, "\u25CF " + status, Font.PLAIN, dark ? new Color(120, 230, 160) : OK, selected);
+                default -> style(label, "\u25CF " + status, Font.PLAIN, dark ? new Color(145, 235, 180) : OK, selected);
             }
             label.getAccessibleContext().setAccessibleName("Stock status: " + status);
         }
