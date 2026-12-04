@@ -14,7 +14,7 @@ MarketFlow is an interactive, event-driven desktop Point-of-Sale (POS) and inven
 - **Event Handling:** Comprehensive event listeners including `ActionListener`, `DocumentListener`, `ItemListener`, `ChangeListener`, `MouseAdapter`, and `WindowAdapter`.
 - **Multithreading with SwingWorker:** Executes database operations and financial transactions on background threads to ensure the Event Dispatch Thread (EDT) remains responsive.
 - **Multi-Layout Management:** Combines `BorderLayout`, `GridLayout`, `FlowLayout`, and `JSplitPane` for responsive and structured user interfaces.
-- **Inheritance & Polymorphism:** Custom `MainFrame` extending `JFrame`, abstract `TypedModel<T>` extending `AbstractTableModel`, and polymorphic `JTable` rendering for products, cart lines, and sales history.
+- **Inheritance & Polymorphism:** Custom components `PosButton` (→ `PrimaryButton`, `DangerButton`, `NeutralButton`), `PosCellRenderer` (→ `StatusCellRenderer`, `MoneyCellRenderer`) and `PosPanel` (→ Checkout/History/Help tabs, with `AccessiblePosPanel` extending Swing's `AccessibleJPanel`), plus `TypedModel<T>` table models and `MainFrame extends JFrame`. See `docs/diagrams/` for the UML class diagram and ER diagram.
 - **ACID Database Persistence:** Transactional checkout with row-level locking (`SELECT ... FOR UPDATE`), referential integrity, and keyset pagination in MySQL.
 - **Accessibility:** Full keyboard navigation (`Ctrl+F`, `F5`, `Ctrl+Enter`, `Alt+1`, `Alt+2`), mnemonics, accessible descriptions (`AccessibleContext`), font scaling, and high-contrast display mode.
 

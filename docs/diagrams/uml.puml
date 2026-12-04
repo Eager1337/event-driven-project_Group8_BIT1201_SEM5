@@ -1,0 +1,167 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 150
+left to right direction
+skinparam nodesep 18
+skinparam ranksep 60
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam ArrowColor #333333
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #14506E
+  HeaderBackgroundColor #E3EEF4
+}
+skinparam class<<Swing>> {
+  BackgroundColor #F2F2F2
+  BorderColor #8A8A8A
+  HeaderBackgroundColor #E6E6E6
+}
+title MarketFlow - UML class diagram (inheritance and polymorphism)
+
+package "Java Swing library" {
+  class JFrame <<Swing>>
+  class JPanel <<Swing>>
+  class AccessibleJPanel <<Swing>>
+  class JButton <<Swing>>
+  class DefaultTableCellRenderer <<Swing>>
+  abstract class AbstractTableModel <<Swing>>
+}
+
+package "Window and tabs" {
+  class MainFrame {
+    - store : Store
+    - cart : Cart
+    + MainFrame(store : Store)
+    + refresh() : void
+    ~ addSelected() : void
+    ~ completeSale() : void
+  }
+  abstract class PosPanel {
+    - title : String
+    - summary : String
+    + build() : PosPanel {final}
+    # {abstract} createContent() : JComponent
+    # createFooter() : JComponent
+    + getAccessibleContext() : AccessibleContext
+  }
+  class AccessiblePosPanel {
+    + getAccessibleName() : String
+    + getAccessibleDescription() : String
+  }
+  class CheckoutPanel {
+    # createContent() : JComponent
+  }
+  class HistoryPanel {
+    # createContent() : JComponent
+    # createFooter() : JComponent
+  }
+  class HelpPanel {
+    # createContent() : JComponent
+    # createFooter() : JComponent
+  }
+}
+
+package "Custom components" {
+  abstract class PosButton {
+    # {abstract} baseColor() : Color
+    # {abstract} roleDescription() : String
+    # textColor() : Color
+    # paintComponent(g : Graphics) : void
+  }
+  class PrimaryButton {
+    # baseColor() : Color
+    # roleDescription() : String
+  }
+  class DangerButton {
+    # baseColor() : Color
+    # roleDescription() : String
+  }
+  class NeutralButton {
+    # baseColor() : Color
+    # textColor() : Color
+    # roleDescription() : String
+  }
+  abstract class PosCellRenderer {
+    + getTableCellRendererComponent(...) : Component
+    # {abstract} decorate(label, value, selected, table) : void
+  }
+  class StatusCellRenderer {
+    # decorate(...) : void
+  }
+  class MoneyCellRenderer {
+    # decorate(...) : void
+  }
+}
+
+package "Table models" {
+  abstract class "TypedModel<T>" as TypedModel {
+    # rows : List<T>
+    + setRows(rows : List<T>) : void
+    + getRowCount() : int
+    + getColumnName(c : int) : String
+  }
+  class Products {
+    + getValueAt(r : int, c : int) : Object
+    + getColumnClass(c : int) : Class
+  }
+  class CartLines {
+    + getValueAt(r : int, c : int) : Object
+    + getColumnClass(c : int) : Class
+  }
+  class Sales {
+    + getValueAt(r : int, c : int) : Object
+    + getColumnClass(c : int) : Class
+  }
+}
+
+package "Data" {
+  class Store {
+    + products(includeArchived : boolean) : List<Product>
+    + save(p : Product, original : Product) : void
+    + archive(id : long) : void
+    + checkout(lines, discount, payment, tendered) : Receipt
+    + salesPage(beforeId : long, size : int) : SalesPage
+    + receipt(id : long) : Receipt
+  }
+  class Database {
+    + {static} configured() : Database
+    + open() : Connection
+  }
+}
+
+JFrame <|-- MainFrame
+JPanel <|-- PosPanel
+AccessibleJPanel <|-- AccessiblePosPanel
+PosPanel +-- AccessiblePosPanel
+PosPanel <|-- CheckoutPanel
+PosPanel <|-- HistoryPanel
+PosPanel <|-- HelpPanel
+JButton <|-- PosButton
+PosButton <|-- PrimaryButton
+PosButton <|-- DangerButton
+PosButton <|-- NeutralButton
+DefaultTableCellRenderer <|-- PosCellRenderer
+PosCellRenderer <|-- StatusCellRenderer
+PosCellRenderer <|-- MoneyCellRenderer
+AbstractTableModel <|-- TypedModel
+TypedModel <|-- Products
+TypedModel <|-- CartLines
+TypedModel <|-- Sales
+
+MainFrame *-- "3" PosPanel : tabs
+MainFrame *-- "3" TypedModel : table data
+MainFrame o-- "2" PosCellRenderer : renders cells
+MainFrame o-- "many" PosButton : actions
+MainFrame --> Store : uses (SwingWorker)
+Store --> Database : opens connections
+
+legend left
+  Hollow triangle = inheritance (extends)
+  Filled diamond = composition, hollow diamond = aggregation
+  Italic / {abstract} = abstract class or method
+  Methods listed in subclasses override the parent (polymorphism)
+endlegend
+@enduml

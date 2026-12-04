@@ -1,0 +1,68 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 170
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+hide circle
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #14506E
+  HeaderBackgroundColor #E3EEF4
+}
+title MarketFlow - Entity relationship diagram (MySQL, database: marketflow)
+
+entity "products" as products {
+  * id : BIGINT <<PK, auto increment>>
+  --
+  * sku : VARCHAR(40) <<UNIQUE>>
+  * name : VARCHAR(120)
+  * category : VARCHAR(60)
+  * price : DECIMAL(12,2) <<CHECK 0..9,999,999.99>>
+  * stock : INT <<CHECK 0..1,000,000>>
+  * reorder_level : INT <<DEFAULT 5>>
+  * active : BOOLEAN <<DEFAULT TRUE>>
+  ..
+  INDEX ix_products_category_active (category, active)
+}
+
+entity "sales" as sales {
+  * id : BIGINT <<PK, auto increment>>
+  --
+  * created_at : TIMESTAMP <<DEFAULT CURRENT_TIMESTAMP>>
+  * subtotal : DECIMAL(16,2)
+  * discount_percent : INT <<CHECK 0..50>>
+  * total : DECIMAL(12,2)
+  * payment : VARCHAR(10) <<CASH | CARD>>
+  * tendered : DECIMAL(12,2) <<CHECK not below total>>
+  * change_due : DECIMAL(12,2) <<CHECK not negative>>
+  ..
+  INDEX ix_sales_created (created_at)
+}
+
+entity "sale_items" as items {
+  * id : BIGINT <<PK, auto increment>>
+  --
+  * sale_id : BIGINT <<FK sales.id>>
+  * product_id : BIGINT <<FK products.id>>
+  * sku : VARCHAR(40) <<snapshot>>
+  * product_name : VARCHAR(120) <<snapshot>>
+  * unit_price : DECIMAL(12,2) <<snapshot>>
+  * quantity : INT <<CHECK at least 1>>
+  ..
+  UNIQUE uq_sale_product (sale_id, product_id)
+}
+
+sales ||--|{ items : "contains (1 sale : 1..many items)"
+products ||--o{ items : "sold as (1 product : 0..many items)"
+
+note bottom of items
+  Snapshot columns keep old receipts correct
+  after a product is edited or archived.
+end note
+note right of products
+  Archive sets active = FALSE (soft delete),
+  so foreign keys from past sales stay valid.
+end note
+@enduml
