@@ -53,9 +53,13 @@ public final class MainFrame extends JFrame {
         JLabel title=new JLabel("MarketFlow  /  Retail workspace"); title.setFont(new Font("SansSerif",Font.BOLD,26));
         JPanel heading=new JPanel(new BorderLayout()); heading.add(title,BorderLayout.NORTH); heading.add(overview,BorderLayout.SOUTH);
         workspace.add(heading,BorderLayout.NORTH);
-        tabs.addTab("1  Checkout", checkoutPanel()); tabs.addTab("2  Sales history", historyPanel()); tabs.addTab("3  Help & accessibility",helpPanel());
+        tabs.addTab("1  Checkout", new CheckoutPanel().build()); tabs.addTab("2  Sales history", new HistoryPanel().build()); tabs.addTab("3  Help & accessibility", new HelpPanel().build());
         workspace.add(tabs,BorderLayout.CENTER); workspace.add(status,BorderLayout.SOUTH); setContentPane(workspace);
         products.setRowSorter(sorter);
+        // Polymorphism: JTable calls getTableCellRendererComponent() on whichever renderer subclass is installed.
+        Renderers.MoneyCellRenderer money=new Renderers.MoneyCellRenderer();
+        for(JTable t:List.of(products,cartTable,salesTable))t.setDefaultRenderer(BigDecimal.class,money);
+        products.getColumnModel().getColumn(6).setCellRenderer(new Renderers.StatusCellRenderer());
         salesTable.setAutoCreateRowSorter(true);
         cartTable.setAutoCreateRowSorter(true);
         search.getDocument().addDocumentListener(new DocumentListener() {
@@ -88,39 +92,42 @@ public final class MainFrame extends JFrame {
         JPanel top=new JPanel(new BorderLayout());top.add(filters,BorderLayout.NORTH);top.add(options,BorderLayout.SOUTH);
         catalog.add(top,BorderLayout.NORTH); catalog.add(new JScrollPane(products),BorderLayout.CENTER);
         JPanel actions=new JPanel(new FlowLayout(FlowLayout.LEFT));
-        actions.add(labelFor("Qty",quantity));actions.add(quantity); actions.add(button("Add to cart",KeyEvent.VK_A,this::addSelected));
-        actions.add(button("New product",KeyEvent.VK_N,()->editProduct(null)));
+        actions.add(labelFor("Qty",quantity));actions.add(quantity); actions.add(primary("Add to cart",KeyEvent.VK_A,this::addSelected));
+        actions.add(primary("New product",KeyEvent.VK_N,()->editProduct(null)));
         actions.add(button("Edit",KeyEvent.VK_E,()->{Product p=selectedProduct();if(p!=null)editProduct(p);}));
-        actions.add(button("Archive",KeyEvent.VK_R,this::archiveSelected));actions.add(button("Refresh",KeyEvent.VK_F, this::refresh));
+        actions.add(danger("Archive",KeyEvent.VK_R,this::archiveSelected));actions.add(button("Refresh",KeyEvent.VK_F, this::refresh));
         catalog.add(actions,BorderLayout.SOUTH);
         JPanel basket=new JPanel(new BorderLayout(8,8));
         JLabel title=new JLabel("CURRENT SALE");title.setFont(title.getFont().deriveFont(Font.BOLD,16f));basket.add(title,BorderLayout.NORTH);
         basket.add(new JScrollPane(cartTable),BorderLayout.CENTER);
         JPanel pay=new JPanel(new GridLayout(0,1,4,8));
         JPanel remove=new JPanel(new FlowLayout(FlowLayout.LEFT));
-        remove.add(button("Remove item",KeyEvent.VK_M,()->{int r=cartTable.getSelectedRow();if(r>=0){cart.remove(cartModel.row(cartTable.convertRowIndexToModel(r)).product().id());updateCart();}else message("Select a cart item first.");}));
-        remove.add(button("Clear cart",KeyEvent.VK_L,()->{if(cart.lines().isEmpty() || JOptionPane.showConfirmDialog(this,"Clear all cart items?","Clear cart",JOptionPane.YES_NO_OPTION)==JOptionPane.YES_OPTION){cart.clear();updateCart();}}));
+        remove.add(danger("Remove item",KeyEvent.VK_M,()->{int r=cartTable.getSelectedRow();if(r>=0){cart.remove(cartModel.row(cartTable.convertRowIndexToModel(r)).product().id());updateCart();}else message("Select a cart item first.");}));
+        remove.add(danger("Clear cart",KeyEvent.VK_L,()->{if(cart.lines().isEmpty() || JOptionPane.showConfirmDialog(this,"Clear all cart items?","Clear cart",JOptionPane.YES_NO_OPTION)==JOptionPane.YES_OPTION){cart.clear();updateCart();}}));
         pay.add(remove);pay.add(subtotal);
         JPanel discountRow=new JPanel(new FlowLayout(FlowLayout.LEFT));discountRow.add(labelFor("Discount %",discount));discountRow.add(discount);pay.add(discountRow);
         total.setFont(new Font("SansSerif",Font.BOLD,23));pay.add(total);
         JPanel method=new JPanel(new FlowLayout(FlowLayout.LEFT));ButtonGroup group=new ButtonGroup();group.add(cash);group.add(card);method.add(cash);method.add(card);method.add(labelFor("Tendered SLE",tendered));method.add(tendered);pay.add(method);
-        pay.add(button("Complete sale  /  Ctrl+Enter",KeyEvent.VK_C,this::completeSale));
+        pay.add(primary("Complete sale  /  Ctrl+Enter",KeyEvent.VK_C,this::completeSale));
         basket.add(pay,BorderLayout.SOUTH);
         JSplitPane split=new JSplitPane(JSplitPane.HORIZONTAL_SPLIT,catalog,basket);split.setResizeWeight(0.60);split.setDividerLocation(700);
         JPanel panel=new JPanel(new BorderLayout());panel.add(split);return panel;
     }
-    private JPanel historyPanel() {
+    private JComponent historyContent() {
         JPanel panel=new JPanel(new BorderLayout(12,12));
         accessible(historySummary,"History page status","Current page and number of loaded sales. Refresh returns to newest sales.");
         panel.add(historySummary,BorderLayout.NORTH);
         panel.add(new JScrollPane(salesTable),BorderLayout.CENTER);
+        return panel;
+    }
+    private JComponent historyActions() {
         JPanel actions=new JPanel(new FlowLayout(FlowLayout.LEFT));
-        actions.add(button("View receipt",KeyEvent.VK_V,()->{int r=salesTable.getSelectedRow();if(r<0){message("Select a sale first.");return;}long id=salesModel.row(salesTable.convertRowIndexToModel(r)).id();work(()->store.receipt(id),this::showReceipt);}));
+        actions.add(primary("View receipt",KeyEvent.VK_V,()->{int r=salesTable.getSelectedRow();if(r<0){message("Select a sale first.");return;}long id=salesModel.row(salesTable.convertRowIndexToModel(r)).id();work(()->store.receipt(id),this::showReceipt);}));
         actions.add(button("Export page CSV",KeyEvent.VK_X,this::exportSales)); actions.add(button("Refresh history",KeyEvent.VK_H,this::refresh));
         newerSales=button("Newer sales",KeyEvent.VK_W,this::newerHistory);
         olderSales=button("Older sales",KeyEvent.VK_O,this::olderHistory);
         newerSales.setEnabled(false);olderSales.setEnabled(false);actions.add(newerSales);actions.add(olderSales);
-        panel.add(actions,BorderLayout.SOUTH);return panel;
+        return actions;
     }
     void olderHistory() {
         if(busy || !hasOlderSales || salesModel.getRowCount()==0)return;
@@ -138,15 +145,17 @@ public final class MainFrame extends JFrame {
         historyButtons();status.setText("Sales history loaded. Refresh history returns to the newest page.");
     }
     private void historyButtons(){if(olderSales!=null){olderSales.setEnabled(!busy&&hasOlderSales);newerSales.setEnabled(!busy&&!historyCursors.isEmpty());}}
-    private JPanel helpPanel() {
-        JPanel panel=new JPanel(new BorderLayout(12,12));
+    private JComponent helpContent() {
         JTextArea help=new JTextArea("MARKETFLOW — QUICK GUIDE\n\n1. Search or filter products. Select a row, choose quantity, and Add to cart.\n2. Choose discount and Cash or Card. For cash, enter the amount received.\n3. Complete sale. Stock and receipt are saved in one database transaction.\n4. Use Sales history to re-open old receipts or export CSV.\n5. New product / Edit manage inventory; Archive preserves past receipts.\n\nKEYBOARD\nCtrl+F: Search    F5: Refresh    Ctrl+Enter: Checkout\nAlt+1: Checkout tab    Alt+2: Sales history\nTab / Shift+Tab: Move focus    Space: Toggle checkbox/radio button\nUse button mnemonics with Alt and the underlined letter (platform dependent).\n\nACCESSIBILITY & OPENNESS\nNamed Swing accessible contexts, visible focus, scalable fonts, high contrast,\nkeyboard-operable tables and forms. Status messages do not rely on color.\nNo customer personal data is collected. Source is MIT licensed.\n\nThis is an academic, single-operator POS, not a production payment processor.\nCard is a recorded payment method only; no card data is collected or charged.\nDiscount is a demonstration policy; taxes are not calculated.\nDatabase credentials stay on your computer. See docs/ for details.");
         help.setEditable(false);help.setLineWrap(true);help.setWrapStyleWord(true);help.setBorder(BorderFactory.createEmptyBorder(20,20,20,20));accessible(help,"User guide","Application instructions and accessibility shortcuts.");
-        panel.add(new JScrollPane(help),BorderLayout.CENTER);
+        return new JScrollPane(help);
+    }
+    private JComponent accessibilityOptions() {
         JPanel options=new JPanel(new FlowLayout(FlowLayout.LEFT));
         JCheckBox contrast=new JCheckBox("High contrast");contrast.addItemListener(e->{Color bg=contrast.isSelected()?Color.BLACK:new Color(245,247,250),fg=contrast.isSelected()?Color.WHITE:new Color(22,38,53);recolor(workspace,bg,fg);});
         JComboBox<String> scale=new JComboBox<>(new String[]{"Standard text","Large text","Extra large text"});scale.addActionListener(e->{resizeFonts(workspace,scale.getSelectedIndex()==0?14:scale.getSelectedIndex()==1?17:20);revalidate();});
-        accessible(scale,"Text size","Choose standard, large or extra large text.");options.add(contrast);options.add(scale);panel.add(options,BorderLayout.SOUTH);return panel;
+        accessible(scale,"Text size","Choose standard, large or extra large text.");
+        options.add(contrast);options.add(scale);return options;
     }
     private void filter() {
         String term=search.getText().trim().toLowerCase(java.util.Locale.ROOT);Object selected=category.getSelectedItem();
@@ -224,7 +233,10 @@ public final class MainFrame extends JFrame {
         status.setText("Error: "+text);JOptionPane.showMessageDialog(this,text,"Operation not completed",JOptionPane.ERROR_MESSAGE);
     }
     private void message(String text){status.setText(text);JOptionPane.showMessageDialog(this,text,"MarketFlow",JOptionPane.INFORMATION_MESSAGE);}
-    private JButton button(String text,int mnemonic,Runnable action){JButton button=new JButton(text);button.setMnemonic(mnemonic);button.addActionListener(e->{if(!busy)action.run();});accessible(button,text,"Activate "+text);return button;}
+    private JButton button(String text,int mnemonic,Runnable action){return wire(new PosButton.NeutralButton(text,mnemonic),action);}
+    private JButton primary(String text,int mnemonic,Runnable action){return wire(new PosButton.PrimaryButton(text,mnemonic),action);}
+    private JButton danger(String text,int mnemonic,Runnable action){return wire(new PosButton.DangerButton(text,mnemonic),action);}
+    private JButton wire(PosButton button,Runnable action){button.addActionListener(e->{if(!busy)action.run();});return button;}
     private void shortcut(String key,String name,Runnable action){getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(key),name);getRootPane().getActionMap().put(name,new AbstractAction(){public void actionPerformed(ActionEvent e){action.run();}});}
     private static JTable table(javax.swing.table.TableModel model,String name){JTable table=new JTable(model);table.setRowHeight(34);table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);table.setFillsViewportHeight(true);table.getTableHeader().setReorderingAllowed(false);accessible(table,name,"Use arrow keys to select a row.");return table;}
     private static void accessible(JComponent c,String name,String description){c.getAccessibleContext().setAccessibleName(name);c.getAccessibleContext().setAccessibleDescription(description);}
@@ -240,6 +252,24 @@ public final class MainFrame extends JFrame {
         }
         if(c instanceof JTable t){t.setRowHeight(size+18);resizeFonts(t.getTableHeader(),size);}
         if(c instanceof Container box)for(Component child:box.getComponents())resizeFonts(child,size);
+    }
+
+    /** Checkout tab: overrides createContent() only, so it inherits the default (no) footer. */
+    private final class CheckoutPanel extends PosPanel {
+        CheckoutPanel(){super("Checkout","Search products, build the cart and complete a sale.");}
+        @Override protected JComponent createContent(){return checkoutPanel();}
+    }
+    /** Sales history tab: overrides both createContent() and createFooter(). */
+    private final class HistoryPanel extends PosPanel {
+        HistoryPanel(){super("Sales history","Browse saved sales, re-open receipts and export CSV.");}
+        @Override protected JComponent createContent(){return historyContent();}
+        @Override protected JComponent createFooter(){return historyActions();}
+    }
+    /** Help tab: the footer holds the high-contrast and text-size options. */
+    private final class HelpPanel extends PosPanel {
+        HelpPanel(){super("Help and accessibility","User guide, keyboard shortcuts, high contrast and text size.");}
+        @Override protected JComponent createContent(){return helpContent();}
+        @Override protected JComponent createFooter(){return accessibilityOptions();}
     }
     boolean isBusy(){return busy;} Receipt lastReceipt(){return lastReceipt;}
 }
