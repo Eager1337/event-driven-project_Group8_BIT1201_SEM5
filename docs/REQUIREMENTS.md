@@ -26,6 +26,6 @@ The team must enter real names and student IDs, record only contributions actual
 
 ## Verification status
 
-The merged repository `mvn -B clean verify` run on 4 December 2026 under JDK 17 passed 20 unit tests (16 domain and 4 custom-component tests); 13 MySQL tests and 2 GUI tests were skipped because this sandbox had no database service or display-backed test database. This is distinct from the documented isolated MySQL/Xvfb full run on 23 November 2026, which passed 31 tests before the four custom-component tests were added. See `TESTING.md` for both records and the boundaries of each claim.
+The merged repository `mvn -B clean verify` run on 4 December 2026 under JDK 17 passed 20 unit tests (16 domain and 4 custom-component tests); 13 MySQL tests and 2 GUI tests were skipped because this sandbox had no database service or display-backed test database. The hosted [GitHub Actions run 47358147633](https://github.com/Eager1337/event-driven-project_Group8_BIT1201_SEM5/actions/runs/47358147633) on commit `257a4ac` then passed all 35 tests using isolated MySQL 8.4 and Xvfb. The separate 23 November 2026 run passed 31 tests before the four custom-component tests were added. See `TESTING.md` for the distinct records and their boundaries.
 
 See [Excellent-band readiness audit](excellent-audit.report/content.md), [query-plan evidence](PERFORMANCE-EVIDENCE.md), [group contribution guide](GROUP-CONTRIBUTIONS.md), and [presentation practice](MOCK-VIVA-PRACTICE.md). No schema change is needed for the startup/theme improvements.

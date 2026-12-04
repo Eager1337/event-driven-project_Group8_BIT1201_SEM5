@@ -16,7 +16,8 @@
 - [ ] Record only work actually performed by each group member in `GROUP-CONTRIBUTIONS.md`; create genuine issues, branches, commits and peer reviews under the students' own GitHub accounts. Templates are not evidence of completed work.
 - [ ] Confirm the lecturer's GitHub username before inviting them. The scanned brief provides an email, not a confirmed username. No invitation was sent.
 - [ ] Resolve two brief ambiguities with the lecturer: category marks sum to **110** although the assessment table prints **100**, and the submission page says “python file” although the stated project framework is Java Swing. Do not invent a normalized score or an unrequested Python application.
-- [ ] Push the source and check the actual GitHub Actions result; the included workflow has not been run on the hosted repository in this delivery.
+- [x] Push the source to the supplied public repository and verify hosted [GitHub Actions run 47358147633](https://github.com/Eager1337/event-driven-project_Group8_BIT1201_SEM5/actions/runs/47358147633): all 35 tests passed and the artifact uploaded.
+- [ ] Review the non-blocking GitHub Action deprecation annotations and update action versions when appropriate.
 - [ ] Run the app on the actual presentation PC using synthetic data. Check keyboard navigation, text size, contrast, long names, screen-reader behavior as required, receipt printing, exports, database restart, and Windows/macOS launch scripts relevant to the team's environment.
 - [ ] Capture fresh screenshots from the current navy/teal theme. The included screenshot appendix is real automated evidence from 23 November 2026 and predates the December theme update.
 - [ ] Print the final report and screenshots for hard copy. The lecturer's exact Week 11 calendar deadline is not stated in the brief; confirm the date.

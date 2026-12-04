@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import zipfile
 import hashlib
+import os
 import urllib.request
 
 root = Path(__file__).resolve().parent.parent
@@ -16,7 +17,8 @@ for group, artifact, version in [('com/mysql', 'mysql-connector-j', '26.10.0'), 
     dest = sources/name
     if not dest.exists():
         urllib.request.urlretrieve(f'https://repo.maven.apache.org/maven2/{group}/{artifact}/{version}/{name}', dest)
-results = root/'docs/test-results/ci-latest'
+result_label = 'ci-latest' if os.environ.get('CI', '').lower() == 'true' else 'sandbox-final'
+results = root/'docs/test-results'/result_label
 results.mkdir(exist_ok=True)
 for path in (root/'target/surefire-reports').glob('*'):
     if path.suffix in ['.xml', '.txt']:

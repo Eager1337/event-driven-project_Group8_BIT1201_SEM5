@@ -1,7 +1,7 @@
 # MarketFlow: Excellent-band readiness audit
 
 ## Outcome
-The project has strong technical evidence: working Java Swing/MySQL integration, reusable polymorphic table models, multiple listeners/layouts, indexed paginated history, and a documented 31-test full run from 23 November 2026. A separate final JDK 17 verification on 4 December passed 20 unit tests (16 domain and 4 custom-component tests) and skipped 15 database/GUI tests because the services were unavailable. This supports preparation but does **not** establish that the lecturer will award Excellent in any category.
+The project has strong technical evidence: working Java Swing/MySQL integration, reusable polymorphic table models, multiple listeners/layouts, indexed paginated history, and a documented 31-test full run from 23 November 2026. A separate final JDK 17 sandbox verification on 4 December passed 20 unit tests (16 domain and 4 custom-component tests) and skipped 15 database/GUI tests because services were unavailable. Hosted [GitHub Actions run 47358147633](https://github.com/Eager1337/event-driven-project_Group8_BIT1201_SEM5/actions/runs/47358147633) passed all 35 tests, including MySQL and Swing integration. This supports preparation but does **not** establish that the lecturer will award Excellent in any category.
 
 The main remaining risks are individual explanation, genuine group collaboration, lecturer repository access, and manual accessibility/Windows checks. The user reports their Windows installation now connects and displays saved products/sales; that is user-reported evidence, not a remotely observed Windows test.
 

@@ -5,7 +5,7 @@
 - Applied a coordinated navy/teal/light Swing theme and clearer database-connection guidance.
 - Updated setup scripts to repair stale generated local URLs while preserving custom remote URLs; run scripts now use conservative heap/thread limits for lower-memory computers.
 - Audited the newly supplied official PROG209 brief. Corrected DPG weighting to 15 marks and flagged that the printed category weights sum to 110 although the brief states 100; documented the separate Java/Python submission conflict.
-- Preserved the target repository’s reusable button, panel and renderer components and UML/ER diagrams while applying the coordinated navy/teal theme. JDK 17 verification passed 20 unit tests; 13 database and 2 GUI tests were skipped because this environment lacked the required database/display.
+- Preserved the target repository’s reusable button, panel and renderer components and UML/ER diagrams while applying the coordinated navy/teal theme. JDK 17 sandbox verification passed 20 unit tests; 13 database and 2 GUI tests were skipped. Hosted [GitHub Actions run 47358147633](https://github.com/Eager1337/event-driven-project_Group8_BIT1201_SEM5/actions/runs/47358147633) passed all 35 tests, including MySQL and Swing integration, and uploaded the complete project artifact.
 - Included the user-supplied MariaDB export as optional import data; it is distinct from the default Docker MySQL schema and has not been re-tested here.
 - Formatted the print-ready report to Tahoma 10, 1.15 line spacing and justified body text. Existing screenshots are dated 23 November and need refreshing on the final presentation machine to show the latest theme.
 
